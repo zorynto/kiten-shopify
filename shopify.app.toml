@@ -1,0 +1,40 @@
+# Zorynto Kiten 住所整形 (Shopify app). client_id and application_url are filled in by `shopify app config link`.
+client_id = ""
+name = "Zorynto Kiten 住所整形"
+embedded = true
+
+[access_scopes]
+# read_orders: the new order's shipping address. write_orders: the tag and the metafields on that order.
+# NOTE: reading a shipping address is "protected customer data" (level 2). See README.md before the first install on a real store.
+scopes = "read_orders,write_orders"
+
+[webhooks]
+api_version = "2026-10"
+
+  # Handled by: app/routes/webhooks.app.uninstalled.tsx (deletes the session and the stored API key)
+  [[webhooks.subscriptions]]
+  uri = "/webhooks/app/uninstalled"
+  topics = ["app/uninstalled"]
+
+  # Handled by: app/routes/webhooks.app.scopes_update.tsx
+  [[webhooks.subscriptions]]
+  topics = ["app/scopes_update"]
+  uri = "/webhooks/app/scopes_update"
+
+  # Handled by: app/routes/webhooks.orders.create.tsx
+  [[webhooks.subscriptions]]
+  topics = ["orders/create"]
+  uri = "/webhooks/orders/create"
+
+  # Mandatory for public apps. The app keeps no customer data, so the first two only answer.
+  [[webhooks.subscriptions]]
+  uri = "/webhooks/customers/data_request"
+  compliance_topics = ["customers/data_request"]
+
+  [[webhooks.subscriptions]]
+  uri = "/webhooks/customers/redact"
+  compliance_topics = ["customers/redact"]
+
+  [[webhooks.subscriptions]]
+  uri = "/webhooks/shop/redact"
+  compliance_topics = ["shop/redact"]
